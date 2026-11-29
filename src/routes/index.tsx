@@ -449,6 +449,20 @@ const projects: PortfolioProject[] = [
       </>
     ),
   },
+  {
+    cat: "Sistema para barbearia · Agente de IA",
+    name: "Jal du Corte",
+    video: "/projects/jaldu-corte.mp4",
+    poster: "/projects/jaldu-corte-poster.jpg",
+    brand: "/projects/jaldu-corte-brand.jpg",
+    summary: (
+      <>
+        Sistema de gestão para barbearia com <strong>agenda sem conflito</strong>,{" "}
+        <strong>agente de IA no WhatsApp</strong> que confirma e reagenda horários,{" "}
+        <strong>controle financeiro</strong> e <strong>relatórios</strong> de horários de pico e serviços mais vendidos.
+      </>
+    ),
+  },
 ];
 
 const formatTime = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
