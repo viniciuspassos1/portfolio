@@ -2,12 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   AnimatePresence,
   motion,
-  useMotionValue,
   useReducedMotion,
   useScroll,
-  useSpring,
   useTransform,
-  useVelocity,
 } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -32,7 +29,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { FadeIn, AnimatedText } from "@/components/motion";
+import { PortraitTrail } from "@/components/portrait-trail";
 import portraitImage from "@/assets/hero-boneco.png";
+import armorImage from "@/assets/hero-armor.png";
 import irisLeft from "@/assets/iris-L.png";
 import irisRight from "@/assets/iris-R.png";
 
@@ -165,76 +164,38 @@ function SiteHeader() {
   );
 }
 
-/* O retrato permanece estático; apenas os olhos acompanham o cursor e a rolagem. */
-const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
-
+/* O retrato permanece estático, com as íris fixas no lugar. */
 function DataCharacter() {
   const shouldReduceMotion = useReducedMotion();
-  const { scrollY, scrollYProgress } = useScroll();
-  const velocity = useSpring(useVelocity(scrollY), { stiffness: 90, damping: 28 });
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-
-  useEffect(() => {
-    if (shouldReduceMotion) return;
-
-    const move = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return;
-      pointerX.set((e.clientX / window.innerWidth) * 2 - 1);
-      pointerY.set((e.clientY / window.innerHeight) * 2 - 1);
-    };
-    const reset = () => { pointerX.set(0); pointerY.set(0); };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("blur", reset);
-    return () => { window.removeEventListener("pointermove", move); window.removeEventListener("blur", reset); };
-  }, [pointerX, pointerY, shouldReduceMotion]);
-
-  // olhar: varre a página de um lado a outro e "puxa" na direção da rolagem
-  const gazeX = useTransform([scrollYProgress, velocity, pointerX], ([p = 0, v = 0, mx = 0]: number[]) => {
-    const keys = [0, 0.2, 0.4, 0.6, 0.8, 1];
-    const vals = [0, 8, -7, 7, -8, 0];
-    let k = 0;
-    while (k < keys.length - 2 && p > (keys[k + 1] ?? 1)) k++;
-    const k0 = keys[k] ?? 0;
-    const k1 = keys[k + 1] ?? 1;
-    const t = clamp((p - k0) / (k1 - k0), 0, 1);
-    const eased = t * t * (3 - 2 * t);
-    const v0 = vals[k] ?? 0;
-    const v1 = vals[k + 1] ?? 0;
-    const base = v0 + (v1 - v0) * eased;
-    return clamp(mx * 7 + base * 0.45 + clamp(v / 700, -2, 2), -8.5, 8.5);
-  });
-  const gazeY = useTransform([scrollYProgress, velocity, pointerY], ([p = 0, v = 0, my = 0]: number[]) =>
-    clamp(my * 3 + p * 2 + clamp(v / 900, -1.5, 1.8), -3.5, 3.5),
-  );
-  const eyeX = useSpring(gazeX, { stiffness: 120, damping: 22, mass: 0.4 });
-  const eyeY = useSpring(gazeY, { stiffness: 120, damping: 22, mass: 0.4 });
 
   return (
     <motion.div
       animate={shouldReduceMotion ? undefined : { y: [0, -7, 0] }}
       transition={shouldReduceMotion ? undefined : { duration: 5, repeat: Infinity, ease: "easeInOut" }}
     >
-      <svg
-        viewBox="0 0 640 577"
-        role="img"
-        aria-label="Retrato de Vinicius Passos"
-        className="h-full w-full"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          <clipPath id="eye-clip-left"><ellipse cx="267.5" cy="208.7" rx="21" ry="10.5" /></clipPath>
-          <clipPath id="eye-clip-right"><ellipse cx="368" cy="208" rx="22" ry="10.5" /></clipPath>
-        </defs>
-        <image href={portraitImage} width="640" height="577" />
-        {/* íris originais do boneco, acompanhando a rolagem */}
-        <g clipPath="url(#eye-clip-left)">
-          <motion.image href={irisLeft} x="254" y="193" width="30" height="30" style={{ x: shouldReduceMotion ? 0 : eyeX, y: shouldReduceMotion ? 0 : eyeY }} />
-        </g>
-        <g clipPath="url(#eye-clip-right)">
-          <motion.image href={irisRight} x="352" y="193" width="30" height="30" style={{ x: shouldReduceMotion ? 0 : eyeX, y: shouldReduceMotion ? 0 : eyeY }} />
-        </g>
-      </svg>
+      <div className="relative h-full w-full">
+        <svg
+          viewBox="0 -50 640 627"
+          role="img"
+          aria-label="Retrato de Vinicius Passos"
+          className="h-full w-full"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <clipPath id="eye-clip-left"><ellipse cx="267.5" cy="208.7" rx="21" ry="10.5" /></clipPath>
+            <clipPath id="eye-clip-right"><ellipse cx="368" cy="208" rx="22" ry="10.5" /></clipPath>
+          </defs>
+          <image href={portraitImage} width="640" height="577" />
+          {/* íris originais do boneco */}
+          <g clipPath="url(#eye-clip-left)">
+            <image href={irisLeft} x="254" y="193" width="30" height="30" />
+          </g>
+          <g clipPath="url(#eye-clip-right)">
+            <image href={irisRight} x="352" y="193" width="30" height="30" />
+          </g>
+        </svg>
+        <PortraitTrail altSrc={armorImage} />
+      </div>
     </motion.div>
   );
 }
@@ -242,7 +203,6 @@ function DataCharacter() {
 /* ---------------- HERO ---------------- */
 const HERO_ROLES = [
   "Analista de Sistemas",
-  "Analista de Desenvolvimento de Sistemas",
   "Professor de Robótica e IA",
   "Desenvolvedor RPA",
 ];
@@ -510,7 +470,7 @@ function ProjectVideo({ src, poster, title }: { src: string; poster: string; tit
   };
 
   return (
-    <div ref={wrapRef} className="group/player relative order-first w-full self-start overflow-hidden rounded-xl bg-black lg:order-none">
+    <div ref={wrapRef} className="burn group/player relative order-first w-full self-start overflow-hidden rounded-xl bg-black lg:order-none">
       <video
         ref={videoRef}
         src={src}
@@ -645,7 +605,8 @@ function ProjectCard({ p, i, total }: { p: PortfolioProject; i: number; total: n
         <div className="grid gap-3 lg:grid-cols-[38fr_62fr]">
             <div className="flex flex-col justify-between gap-5 rounded-xl bg-card p-5 sm:p-7">
               <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Sobre o projeto</p>
-              <img
+              <div className="burn rounded-lg">
+                <img
                 src={p.brand}
                 alt={`Logo ${p.name}`}
                 loading="lazy"
@@ -653,6 +614,7 @@ function ProjectCard({ p, i, total }: { p: PortfolioProject; i: number; total: n
                 height={360}
                 className="aspect-[5/2] w-full rounded-lg border border-white/5 object-cover"
               />
+              </div>
               <p className="leading-relaxed text-neutral-300 [&_strong]:font-semibold [&_strong]:text-white" style={{ fontSize: "clamp(1rem, 1.35vw, 1.2rem)" }}>
                 {p.summary}
               </p>
@@ -882,34 +844,83 @@ const technologies: {
   color: string;
   group: TechnologyGroupId;
   logo?: string;
+  devicon?: string;
 }[] = [
   { name: "Python", icon: Code2, color: "#3776ab", group: "data" },
-  { name: "Pandas", icon: Code2, color: "#150458", group: "data", logo: "pandas" },
+  { name: "Pandas", icon: Code2, color: "#150458", group: "data", logo: "pandas", devicon: "pandas" },
   { name: "SQL", icon: Database, color: "#e38c35", group: "data" },
   { name: "Power BI", icon: Gauge, color: "#f2c811", group: "data" },
   { name: "Python", icon: Code2, color: "#3776ab", group: "fullstack" },
-  { name: "TypeScript", icon: Code2, color: "#3178c6", group: "fullstack", logo: "typescript" },
-  { name: "JavaScript", icon: Code2, color: "#f7df1e", group: "fullstack", logo: "javascript" },
-  { name: "React", icon: Code2, color: "#61dafb", group: "fullstack", logo: "react" },
+  { name: "TypeScript", icon: Code2, color: "#3178c6", group: "fullstack", logo: "typescript", devicon: "typescript" },
+  { name: "JavaScript", icon: Code2, color: "#f7df1e", group: "fullstack", logo: "javascript", devicon: "javascript" },
+  { name: "React", icon: Code2, color: "#61dafb", group: "fullstack", logo: "react", devicon: "react" },
   { name: "Next.js", icon: Code2, color: "#ffffff", group: "fullstack", logo: "nextdotjs" },
-  { name: "Node.js", icon: Code2, color: "#5fa04e", group: "fullstack", logo: "nodedotjs" },
-  { name: "Tailwind", icon: Code2, color: "#06b6d4", group: "fullstack", logo: "tailwindcss" },
-  { name: "HTML", icon: Code2, color: "#e34f26", group: "fullstack", logo: "html5" },
-  { name: "CSS", icon: Code2, color: "#1572b6", group: "fullstack", logo: "css3" },
+  { name: "Node.js", icon: Code2, color: "#5fa04e", group: "fullstack", logo: "nodedotjs", devicon: "nodejs" },
+  { name: "Tailwind", icon: Code2, color: "#06b6d4", group: "fullstack", logo: "tailwindcss", devicon: "tailwindcss" },
+  { name: "HTML", icon: Code2, color: "#e34f26", group: "fullstack", logo: "html5", devicon: "html5" },
+  { name: "CSS", icon: Code2, color: "#1572b6", group: "fullstack", logo: "css3", devicon: "css3" },
   { name: "LLM APIs", icon: BrainCircuit, color: "#9b6bdb", group: "tools" },
-  { name: "PostgreSQL", icon: Database, color: "#4169e1", group: "tools", logo: "postgresql" },
-  { name: "Supabase", icon: Database, color: "#3fcf8e", group: "tools", logo: "supabase" },
-  { name: "Docker", icon: Database, color: "#2496ed", group: "tools", logo: "docker" },
-  { name: "AWS", icon: Database, color: "#ff9900", group: "tools", logo: "amazonaws" },
+  { name: "PostgreSQL", icon: Database, color: "#4169e1", group: "tools", logo: "postgresql", devicon: "postgresql" },
+  { name: "Supabase", icon: Database, color: "#3fcf8e", group: "tools", logo: "supabase", devicon: "supabase" },
+  { name: "Docker", icon: Database, color: "#2496ed", group: "tools", logo: "docker", devicon: "docker" },
+  { name: "AWS", icon: Database, color: "#ff9900", group: "tools", logo: "amazonaws", devicon: "amazonwebservices" },
   { name: "Render", icon: Database, color: "#46e3b7", group: "tools", logo: "render" },
-  { name: "Git", icon: Code2, color: "#f05032", group: "tools", logo: "git" },
+  { name: "Git", icon: Code2, color: "#f05032", group: "tools", logo: "git", devicon: "git" },
   { name: "GitHub", icon: Code2, color: "#ffffff", group: "tools", logo: "github" },
-  { name: "Postman", icon: PlugZap, color: "#ff6c37", group: "tools", logo: "postman" },
-  { name: "n8n", icon: Workflow, color: "#ea4b71", group: "tools", logo: "n8n" },
-  { name: "Arduino", icon: Code2, color: "#00979d", group: "tools", logo: "arduino" },
+  { name: "Postman", icon: PlugZap, color: "#ff6c37", group: "tools", logo: "postman", devicon: "postman" },
+  { name: "n8n", icon: Workflow, color: "#ea4b71", group: "tools", logo: "n8n", devicon: "n8n" },
+  { name: "Arduino", icon: Code2, color: "#00979d", group: "tools", logo: "arduino", devicon: "arduino" },
 ];
 
-function StackLogo({ name, icon: Icon, color, logo }: (typeof technologies)[number]) {
+/** Marca o elemento como "visível" na primeira vez que entra na tela (mesma lógica do site de referência). */
+function useRevealOnView() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [armed, setArmed] = useState(false);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    setArmed(true);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return { ref, state: `${armed ? " is-armed" : ""}${visible ? " is-visible" : ""}` };
+}
+
+/** Revela o conteúdo com uma linha de varredura descendo, em sequência (efeito "scan"). */
+function ScanReveal({ index, children, className = "h-full" }: { index: number; children: ReactNode; className?: string }) {
+  const { ref, state } = useRevealOnView();
+
+  return (
+    <div ref={ref} className={`scan-reveal ${className}${state}`} style={{ ["--i" as string]: index }}>
+      {children}
+    </div>
+  );
+}
+
+/** Título que "abre" de baixo para cima com um recorte (efeito "wipe"). */
+function WipeReveal({ children }: { children: ReactNode }) {
+  const { ref, state } = useRevealOnView();
+
+  return (
+    <div ref={ref} className={`wipe-reveal${state}`}>
+      {children}
+    </div>
+  );
+}
+
+function StackLogo({ name, icon: Icon, color, logo, devicon }: (typeof technologies)[number]) {
   const [logoFailed, setLogoFailed] = useState(false);
 
   if (name === "Power BI") {
@@ -927,6 +938,19 @@ function StackLogo({ name, icon: Icon, color, logo }: (typeof technologies)[numb
         <path d="M19.6 4c-8.5 0-8 3.7-8 3.7v5h8.2v1.6H8.4S4 13.8 4 21.3c0 7.4 3.8 7.2 3.8 7.2h4.5v-5.2s-.2-4.3 4.2-4.3h7.2s4 .1 4-3.9V8.6S28.3 4 19.6 4Zm-4.5 3.1a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8Z" fill="#3776ab" />
         <path d="M20.4 36c8.5 0 8-3.7 8-3.7v-5h-8.2v-1.6h11.4s4.4.5 4.4-7c0-7.4-3.8-7.2-3.8-7.2h-4.5v5.2s.2 4.3-4.2 4.3h-7.2s-4-.1-4 3.9v6.5s-.6 4.6 8.1 4.6Zm4.5-3.1a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8Z" fill="#ffd343" />
       </svg>
+    );
+  }
+
+  if (devicon && !logoFailed) {
+    return (
+      <img
+        aria-hidden="true"
+        src={`https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${devicon}/${devicon}-original.svg`}
+        alt=""
+        className="h-5 w-5 object-contain"
+        loading="lazy"
+        onError={() => setLogoFailed(true)}
+      />
     );
   }
 
@@ -959,17 +983,21 @@ function Projects() {
   return (
     <section id="projetos" className="relative z-10 scroll-mt-24 border-t border-border px-6 pb-20 pt-24 sm:px-10 md:px-14 md:pt-32">
       <div className="mx-auto max-w-7xl">
-        <FadeIn y={40}>
+        <>
           <p className="mb-4 text-xs font-medium uppercase tracking-[0.2em] text-ember">Portfólio em destaque</p>
           <div className="mb-10 flex flex-col gap-5 md:mb-14 md:flex-row md:items-end md:justify-between">
+            <WipeReveal>
             <h2 className="hero-heading font-black uppercase leading-[0.9] tracking-[-0.06em]" style={{ fontSize: "clamp(3.5rem, 9vw, 8rem)" }}>
               Projetos
             </h2>
-            <p className="max-w-md text-sm leading-relaxed text-white/60 sm:text-base">
+            </WipeReveal>
+            <ScanReveal index={1} className="max-w-md">
+            <p className="text-sm leading-relaxed text-white/60 sm:text-base">
               Projetos, formação e conhecimentos técnicos aplicados a dados, sistemas e automação.
             </p>
+            </ScanReveal>
           </div>
-        </FadeIn>
+        </>
 
         <div className="mb-10 flex flex-wrap gap-2 border-b border-border pb-4" role="group" aria-label="Categorias do portfólio">
           {showcaseTabs.map(({ id, label }) => (
@@ -1009,7 +1037,7 @@ function Projects() {
         {activeTab === "technology" && (
           <div className="stack-showcase grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {technologyGroups.map(({ id, label, title, description }, index) => (
-              <FadeIn key={id} delay={index * 0.08} y={12}>
+              <ScanReveal key={id} index={index}>
                 <article className="stack-group-card h-full rounded-2xl border border-transparent bg-black p-5 transition-colors duration-300 sm:p-6 md:p-7">
                   <p className="mb-3 text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-ember">
                     {label}
@@ -1023,20 +1051,20 @@ function Projects() {
                   <ul className="flex flex-wrap gap-2">
                     {technologies
                       .filter((technology) => technology.group === id)
-                      .map(({ name, icon: Icon, color, logo }) => (
+                      .map(({ name, icon: Icon, color, logo, devicon }) => (
                         <li
                           key={name}
-                          className="group inline-flex items-center gap-2 rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-white/85 transition-colors hover:border-ember/50 hover:bg-white/[0.06]"
+                          className="group inline-flex items-center gap-2 rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-white/85 transition-[transform,border-color,background-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-ember/70 hover:bg-white/[0.06] hover:shadow-[0_10px_20px_-14px_rgba(179,19,62,0.7)]"
                         >
                           <span className="transition-transform duration-300 group-hover:scale-110" style={{ color }}>
-                            <StackLogo name={name} icon={Icon} color={color} logo={logo} />
+                            <StackLogo name={name} icon={Icon} color={color} logo={logo} devicon={devicon} />
                           </span>
                           {name}
                         </li>
                       ))}
                   </ul>
                 </article>
-              </FadeIn>
+              </ScanReveal>
             ))}
           </div>
         )}
