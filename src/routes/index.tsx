@@ -38,9 +38,9 @@ import irisRight from "@/assets/iris-R.png";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Vinicius Passos — Analista de Sistemas & Dados" },
+      { title: "Vinicius Passos — Engenheiro de Dados" },
       { name: "description", content: "Análise de dados, automação com n8n, Python, SQL, Power BI e IA. Salvador, BA." },
-      { property: "og:title", content: "Vinicius Passos — Analista de Sistemas & Dados" },
+      { property: "og:title", content: "Vinicius Passos — Engenheiro de Dados" },
       { property: "og:description", content: "Transformo dados em decisões e processos em automações inteligentes." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -202,7 +202,7 @@ function DataCharacter() {
 
 /* ---------------- HERO ---------------- */
 const HERO_ROLES = [
-  "Analista de Sistemas",
+  "Engenheiro de Dados",
   "Professor de Robótica e IA",
   "Desenvolvedor RPA",
 ];
@@ -211,7 +211,7 @@ function Hero() {
   const shouldReduceMotion = useReducedMotion();
   const heading = "Vinicius Passos";
   const [roleIndex, setRoleIndex] = useState(0);
-  const currentRole = HERO_ROLES[roleIndex] ?? HERO_ROLES[0] ?? "Analista de Sistemas";
+  const currentRole = HERO_ROLES[roleIndex] ?? HERO_ROLES[0] ?? "Engenheiro de Dados";
 
   useEffect(() => {
     if (shouldReduceMotion) return;
