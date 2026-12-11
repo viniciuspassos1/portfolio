@@ -245,7 +245,7 @@
   }
 }
 
-/* Brilho que atravessa a imagem ao passar o mouse (efeito "burn") */
+/* Leve zoom na imagem ao passar o mouse */
 .burn {
   position: relative;
   overflow: hidden;
@@ -257,41 +257,4 @@
 
 .burn:hover img {
   transform: scale(1.04);
-}
-
-.burn::after {
-  content: "";
-  position: absolute;
-  top: -10%;
-  bottom: -10%;
-  left: -90px;
-  z-index: 2;
-  width: 70px;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgb(255 212 59 / 0%) 20%,
-    rgb(255 212 59 / 90%) 50%,
-    rgb(255 212 59 / 0%) 80%,
-    transparent
-  );
-  transform: skew(-14deg);
-}
-
-.burn:hover::after {
-  animation: burn 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes burn {
-  to {
-    left: 110%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .burn:hover::after {
-    animation: none;
-  }
 }
