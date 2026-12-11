@@ -78,7 +78,11 @@ export function PortraitTrail({ altSrc, glow = "#ffd43b" }: { altSrc: string; gl
     if (!canvas) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false });
+    const gl = canvas.getContext("webgl", {
+      alpha: true,
+      premultipliedAlpha: true,
+      antialias: false,
+    });
     if (!gl) return;
 
     let disposed = false;
@@ -153,7 +157,10 @@ export function PortraitTrail({ altSrc, glow = "#ffd43b" }: { altSrc: string; gl
       trailCtx.globalCompositeOperation = "lighter";
       const radius = (90 / rectWidth) * w;
       const from = last ?? pointer;
-      const steps = Math.max(1, Math.ceil(Math.hypot((pointer.x - from.x) * w, (pointer.y - from.y) * h) / (radius * 0.35)));
+      const steps = Math.max(
+        1,
+        Math.ceil(Math.hypot((pointer.x - from.x) * w, (pointer.y - from.y) * h) / (radius * 0.35)),
+      );
       for (let i = 1; i <= steps; i++) {
         const x = (from.x + ((pointer.x - from.x) * i) / steps) * w;
         const y = (from.y + ((pointer.y - from.y) * i) / steps) * h;
@@ -173,7 +180,12 @@ export function PortraitTrail({ altSrc, glow = "#ffd43b" }: { altSrc: string; gl
       const scale = Math.min(box.width / canvas.width, box.height / canvas.height);
       const width = canvas.width * scale;
       const height = canvas.height * scale;
-      return { left: box.left + (box.width - width) / 2, top: box.top + (box.height - height) / 2, width, height };
+      return {
+        left: box.left + (box.width - width) / 2,
+        top: box.top + (box.height - height) / 2,
+        width,
+        height,
+      };
     };
 
     const frame = () => {
